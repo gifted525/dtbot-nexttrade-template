@@ -88,9 +88,15 @@ type FreeBotCardProps = {
 
 const FreeBotCard = ({ bot, is_loading, is_busy, on_load }: FreeBotCardProps) => (
     <article className='free-bot-card'>
-        <Text as='h2' color='prominent' size='s' weight='bold' className='free-bot-card__title'>
-            {localize(bot.title)}
-        </Text>
+        <img className='free-bot-card__image' src={bot.image} alt={bot.imageAlt} loading='lazy' />
+        <div className='free-bot-card__details'>
+            <Text as='h2' color='prominent' size='s' weight='bold' className='free-bot-card__title'>
+                {localize(bot.title)}
+            </Text>
+            <Text as='p' color='less-prominent' size='xs' className='free-bot-card__description'>
+                {localize(bot.description)}
+            </Text>
+        </div>
         <button
             className='free-bot-card__button'
             type='button'
