@@ -88,38 +88,17 @@ type FreeBotCardProps = {
 
 const FreeBotCard = ({ bot, is_loading, is_busy, on_load }: FreeBotCardProps) => (
     <article className='free-bot-card'>
-        <div className='free-bot-card__image-wrap'>
-            <img className='free-bot-card__image' src={bot.image} alt={bot.imageAlt} loading='lazy' />
-            <span className='free-bot-card__free-label'>{localize('Free')}</span>
-        </div>
-        <div className='free-bot-card__body'>
-            <Text as='h2' color='prominent' size='s' weight='bold' className='free-bot-card__title'>
-                {localize(bot.title)}
-            </Text>
-            <p className='free-bot-card__description'>{localize(bot.description)}</p>
-            <dl className='free-bot-card__details'>
-                <div>
-                    <dt>{localize('Market')}</dt>
-                    <dd>{bot.market}</dd>
-                </div>
-                <div>
-                    <dt>{localize('Strategy')}</dt>
-                    <dd>{localize(bot.contract)}</dd>
-                </div>
-                <div>
-                    <dt>{localize('Default stake in file')}</dt>
-                    <dd>{bot.stake}</dd>
-                </div>
-            </dl>
-            <button
-                className='free-bot-card__button'
-                type='button'
-                onClick={() => on_load(bot)}
-                disabled={is_busy}
-            >
-                {is_loading ? localize('Loading...') : localize('Load into bot builder')}
-            </button>
-        </div>
+        <Text as='h2' color='prominent' size='s' weight='bold' className='free-bot-card__title'>
+            {localize(bot.title)}
+        </Text>
+        <button
+            className='free-bot-card__button'
+            type='button'
+            onClick={() => on_load(bot)}
+            disabled={is_busy}
+        >
+            {is_loading ? localize('Loading...') : localize('Load bot')}
+        </button>
     </article>
 );
 
@@ -130,6 +109,8 @@ type FreeBotsProps = {
 const FreeBots = ({ handleTabChange }: FreeBotsProps) => {
     const [loading_bot_id, setLoadingBotId] = useState('');
     const [status_message, setStatusMessage] = useState('');
+    const [search_value, setSearchValue] = useState('');
+    const filtered_bots = free_bots.filter(bot => bot.title.toLowerCase().includes(search_value.trim().toLowerCase()));
 
     const waitForBuilderWorkspace = async () => {
         const deadline = Date.now() + 8000;
@@ -190,8 +171,21 @@ const FreeBots = ({ handleTabChange }: FreeBotsProps) => {
                     )}
                 </p>
             </header>
+            <div className='free-bots__search-wrap'>
+                <label className='free-bots__search-label' htmlFor='free-bots-search'>
+                    {localize('Search free bots')}
+                </label>
+                <input
+                    id='free-bots-search'
+                    className='free-bots__search'
+                    type='search'
+                    value={search_value}
+                    onChange={event => setSearchValue(event.target.value)}
+                    placeholder={localize('Search by bot name')}
+                />
+            </div>
             <div className='free-bots__grid'>
-                {free_bots.map(bot => (
+                {filtered_bots.map(bot => (
                     <FreeBotCard
                         key={bot.id}
                         bot={bot}
@@ -200,6 +194,9 @@ const FreeBots = ({ handleTabChange }: FreeBotsProps) => {
                         on_load={handleLoadBot}
                     />
                 ))}
+                {filtered_bots.length === 0 && (
+                    <p className='free-bots__empty'>{localize('No free bots match your search.')}</p>
+                )}
             </div>
             <p className='free-bots__status' role='status' aria-live='polite'>
                 {status_message}
