@@ -11,6 +11,7 @@ import Text from '@/components/shared_ui/text';
 import { DBOT_TABS } from '@/constants/bot-contents';
 import { useStore } from '@/hooks/useStore';
 import { DerivLightGoogleDriveIcon } from '@deriv/quill-icons/Illustration';
+import { LabelPairedChartLineCaptionRegularIcon } from '@deriv/quill-icons/LabelPaired';
 import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
@@ -112,6 +113,13 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
             content: <Localize i18n_default_text='Analysis Tool' />,
             aria_label: localize('Open Analysis Tool'),
             callback: () => setActiveTab(DBOT_TABS.ANALYSIS_TOOL),
+        },
+        {
+            id: 'manual-trading',
+            icon: <LabelPairedChartLineCaptionRegularIcon height='48px' width='48px' />,
+            content: <Localize i18n_default_text='Manual Trading' />,
+            aria_label: localize('Open Manual Trading'),
+            callback: () => setActiveTab(DBOT_TABS.MANUAL_TRADING),
         },
     ]
         // Hide the Google Drive tile when the feature isn't configured (no GD_* env vars).
