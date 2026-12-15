@@ -12,6 +12,7 @@
 export {
   buildAuthorizationUrl,
   buildSignUpUrl,
+  redirectToOAuthFromUserGesture,
   initiateLogin,
   initiateSignUp,
   parseCallbackParams,

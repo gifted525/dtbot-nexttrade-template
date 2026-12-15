@@ -5,6 +5,7 @@ import { observer } from 'mobx-react-lite';
 import { useLocation, useNavigate } from 'react-router';
 import ChunkLoader from '@/components/loader/chunk-loader';
 import { generateOAuthURL } from '@/components/shared';
+import { redirectToOAuthFromUserGesture } from '@/external/deriv-core';
 import DesktopWrapper from '@/components/shared_ui/desktop-wrapper';
 import Dialog from '@/components/shared_ui/dialog';
 import MobileWrapper from '@/components/shared_ui/mobile-wrapper';
@@ -361,12 +362,8 @@ const AppWrapper = observer(() => {
 
     // [AI]
     const handleLoginGeneration = async () => {
-        const oauthUrl = await generateOAuthURL();
-        if (oauthUrl) {
-            window.location.replace(oauthUrl);
-        } else {
-            console.error('Failed to generate OAuth URL');
-        }
+        const redirected = await redirectToOAuthFromUserGesture(() => generateOAuthURL());
+        if (!redirected) console.error('OAuth redirect was not completed');
     };
     // [/AI]
     return (
