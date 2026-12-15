@@ -397,7 +397,7 @@ const AppWrapper = observer(() => {
                                 label={<Localize i18n_default_text='Free Bots' />}
                                 id='id-free-bots'
                             >
-                                <FreeBots />
+                                <FreeBots handleTabChange={handleTabChange} />
                             </div>
                             <div
                                 label={
