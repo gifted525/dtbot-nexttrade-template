@@ -157,20 +157,20 @@
 
     &__account-badge {
         align-items: center;
-        background: var(--general-section-1);
-        border: 1px solid var(--general-section-2);
-        border-radius: 999px;
-        color: var(--text-general);
+        background: var(--general-main-1);
+        border: 1px solid var(--status-success);
+        border-radius: 0.7rem;
+        color: var(--status-success);
         display: inline-flex;
         flex: 0 0 auto;
-        font-size: 0.9rem;
+        font-size: 1rem;
         font-weight: 700;
         height: 2.4rem;
         justify-content: center;
-        letter-spacing: 0.02em;
+        letter-spacing: 0.04em;
         line-height: 1;
         min-width: 2.4rem;
-        padding: 0 0.5rem;
+        padding: 0 0.6rem;
 
         &--demo {
             background: $color-yellow;
