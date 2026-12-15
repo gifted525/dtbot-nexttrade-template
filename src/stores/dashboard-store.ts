@@ -61,7 +61,9 @@ export interface IDashboardStore {
     toast_message: string;
     is_chart_modal_visible: boolean;
     is_trading_view_modal_visible: boolean;
+    is_analysis_tool_modal_visible: boolean;
     setPreviewOnPopup: (is_preview_on_popup: boolean) => void;
+    setAnalysisToolModalVisibility: () => void;
 }
 
 export default class DashboardStore implements IDashboardStore {
@@ -121,6 +123,7 @@ export default class DashboardStore implements IDashboardStore {
             setShowMobileTourDialog: action.bound,
             is_chart_modal_visible: observable,
             is_trading_view_modal_visible: observable,
+            is_analysis_tool_modal_visible: observable,
             bot_builder_symbol: observable,
         });
         this.root_store = root_store;
@@ -206,6 +209,7 @@ export default class DashboardStore implements IDashboardStore {
     filtered_tab_list = [];
     is_chart_modal_visible = false;
     is_trading_view_modal_visible = false;
+    is_analysis_tool_modal_visible = false;
     faq_title = '';
 
     setFaqTitle = (faq_title: string) => {
@@ -297,6 +301,10 @@ export default class DashboardStore implements IDashboardStore {
         this.is_trading_view_modal_visible = !this.is_trading_view_modal_visible;
     };
 
+    setAnalysisToolModalVisibility = () => {
+        this.is_analysis_tool_modal_visible = !this.is_analysis_tool_modal_visible;
+    };
+
     setIsFileSupported = (is_file_supported: boolean) => {
         this.is_file_supported = is_file_supported;
     };
@@ -347,6 +355,9 @@ export default class DashboardStore implements IDashboardStore {
     };
 
     setActiveTab = (active_tab: number): void => {
+        if (active_tab !== this.active_tab) {
+            this.is_analysis_tool_modal_visible = false;
+        }
         this.active_tab = active_tab;
         localStorage.setItem('active_tab', active_tab.toString());
     };

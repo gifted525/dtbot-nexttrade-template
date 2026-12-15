@@ -797,85 +797,36 @@
 }
 
 .free-bot-card {
+    align-items: center;
     background: var(--general-main-1);
     border: 1px solid var(--border-normal);
     border-radius: 1.2rem;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    gap: 1.6rem;
+    grid-template-columns: 9rem minmax(0, 1fr);
     min-width: 0;
-    overflow: hidden;
-
-    &__image-wrap {
-        aspect-ratio: 4 / 5;
-        background: var(--general-section-1);
-        overflow: hidden;
-        position: relative;
-    }
+    padding: 1.6rem;
 
     &__image {
-        display: block;
-        height: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 0.8rem;
         object-fit: cover;
-        object-position: center;
         width: 100%;
     }
 
-    &__free-label {
-        background: var(--general-main-1);
-        border: 1px solid var(--border-normal);
-        border-radius: 999px;
-        color: var(--text-prominent);
-        font-size: 1.4rem;
-        font-weight: 700;
-        inset-inline-start: 1.2rem;
-        padding: 0.4rem 0.8rem;
-        position: absolute;
-        top: 1.2rem;
-    }
-
-    &__body {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        padding: 1.6rem;
+    &__details {
+        flex: 1 1 auto;
+        min-width: 0;
     }
 
     &__title {
-        margin: 0 0 0.8rem;
+        margin: 0;
+        overflow-wrap: anywhere;
     }
 
     &__description {
-        color: var(--text-less-prominent);
-        font-size: 1.4rem;
         line-height: 1.5;
-        margin: 0 0 1.6rem;
-        min-height: 3.9rem;
-    }
-
-    &__details {
-        display: grid;
-        gap: 0.8rem;
-        margin: 0 0 1.6rem;
-
-        div {
-            align-items: baseline;
-            display: flex;
-            gap: 0.8rem;
-            justify-content: space-between;
-        }
-
-        dt {
-            color: var(--text-less-prominent);
-            font-size: 1.4rem;
-        }
-
-        dd {
-            color: var(--text-prominent);
-            font-size: 1.4rem;
-            font-weight: 600;
-            margin: 0;
-            text-align: end;
-        }
+        margin: 0.6rem 0 0;
     }
 
     &__button {
@@ -884,14 +835,14 @@
         border-radius: 0.6rem;
         color: var(--text-colored-background);
         cursor: pointer;
+        grid-column: 1 / -1;
         font: inherit;
+        width: 100%;
         font-size: 1.4rem;
         font-weight: 600;
-        margin-top: auto;
         min-height: 4.4rem;
-        padding: 0.8rem 1.2rem;
+        padding: 0.8rem 1.6rem;
         transition: background-color 150ms ease;
-        width: 100%;
 
         &:hover:not(:disabled) {
             background: var(--button-primary-hover);
@@ -907,6 +858,70 @@
             opacity: 0.7;
         }
     }
+}
+
+.free-bots {
+    &__search-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        margin: 0 auto 2.4rem;
+        max-width: 48rem;
+    }
+
+    &__search-label {
+        color: var(--text-prominent);
+        font-size: 1.4rem;
+        font-weight: 600;
+    }
+
+    &__search {
+        background: var(--general-main-1);
+        border: 1px solid var(--border-normal);
+        border-radius: 0.6rem;
+        color: var(--text-prominent);
+        font: inherit;
+        min-height: 4.4rem;
+        padding: 0.8rem 1.2rem;
+        width: 100%;
+
+        &:focus-visible {
+            outline: 2px solid var(--text-prominent);
+            outline-offset: 2px;
+        }
+    }
+
+    &__empty {
+        color: var(--text-less-prominent);
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+}
+
+.analysis-tool-modal {
+    &__content {
+        align-items: center;
+        color: var(--text-prominent);
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        justify-content: center;
+        padding: 2.4rem;
+        text-align: center;
+
+        h2 {
+            font-size: 1.8rem;
+            margin: 1.6rem 0 0.8rem;
+        }
+
+        p {
+            color: var(--text-less-prominent);
+            font-size: 1.4rem;
+            line-height: 1.5;
+            margin: 0;
+        }
+    }
+
 }
 
 .beta-server-bot {

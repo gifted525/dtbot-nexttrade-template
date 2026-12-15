@@ -99,6 +99,44 @@ export async function initiateSignUp(config: AuthConfig): Promise<void> {
 }
 
 /**
+ * Reserve a new tab synchronously from the user gesture before async PKCE work.
+ * OAuth providers may refuse to render inside an embedded app preview.
+ */
+export async function redirectToOAuthFromUserGesture(createUrl: () => Promise<string>): Promise<boolean> {
+  const authWindow = window.open('about:blank', '_blank');
+
+  try {
+    const url = await createUrl();
+    if (!url) {
+      authWindow?.close();
+      return false;
+    }
+
+    if (authWindow && !authWindow.closed) {
+      for (const key of ['oauth_csrf_token', 'oauth_code_verifier']) {
+        const value = window.sessionStorage.getItem(key);
+        if (value) authWindow.sessionStorage.setItem(key, value);
+      }
+
+      authWindow.opener = null;
+      authWindow.location.replace(url);
+      return true;
+    }
+
+    if (window.top === window.self) {
+      window.location.replace(url);
+      return true;
+    }
+
+    window.alert('Allow pop-ups for this site, then try logging in again.');
+    return false;
+  } catch (error) {
+    authWindow?.close();
+    throw error;
+  }
+}
+
+/**
  * Parse callback URL parameters from the OAuth redirect.
  */
 export function parseCallbackParams(url: string): CallbackParams {
