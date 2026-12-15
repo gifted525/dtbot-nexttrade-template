@@ -17,6 +17,7 @@ import {
     DerivLightMyComputerIcon,
     DerivLightQuickStrategyIcon,
 } from '@deriv/quill-icons/Illustration';
+import { LabelPairedChartLineCaptionRegularIcon } from '@deriv/quill-icons/LabelPaired';
 import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
@@ -32,6 +33,7 @@ type TCardArray = {
     id: string;
     icon: React.ReactElement;
     content: React.ReactElement;
+    aria_label: string;
     callback: () => void;
 };
 
@@ -65,6 +67,7 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
                 <DerivLightMyComputerIcon height='48px' width='48px' />
             ),
             content: is_mobile ? <Localize i18n_default_text='Local' /> : <Localize i18n_default_text='My computer' />,
+            aria_label: localize('Open local file'),
             callback: () => {
                 openFileLoader();
                 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
@@ -75,6 +78,7 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
             id: 'google-drive',
             icon: <DerivLightGoogleDriveIcon height='48px' width='48px' />,
             content: <Localize i18n_default_text='Google Drive' />,
+            aria_label: localize('Open Google Drive'),
             callback: () => {
                 openGoogleDriveDialog();
                 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
@@ -85,6 +89,7 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
             id: 'bot-builder',
             icon: <DerivLightBotBuilderIcon height='48px' width='48px' />,
             content: <Localize i18n_default_text='Bot Builder' />,
+            aria_label: localize('Open Bot Builder'),
             callback: () => {
                 setActiveTab(DBOT_TABS.BOT_BUILDER);
                 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
@@ -95,12 +100,20 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
             id: 'quick-strategy',
             icon: <DerivLightQuickStrategyIcon height='48px' width='48px' />,
             content: <Localize i18n_default_text='Quick strategy' />,
+            aria_label: localize('Open Quick strategy'),
             callback: () => {
                 setActiveTab(DBOT_TABS.BOT_BUILDER);
                 setFormVisibility(true);
                 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
                 /* [/AI] */
             },
+        },
+        {
+            id: 'analysis-tool',
+            icon: <LabelPairedChartLineCaptionRegularIcon height='48px' width='48px' fill='var(--text-general)' />,
+            content: <Localize i18n_default_text='Analysis Tool' />,
+            aria_label: localize('Open Analysis Tool'),
+            callback: () => setActiveTab(DBOT_TABS.ANALYSIS_TOOL),
         },
     ]
         // Hide the Google Drive tile when the feature isn't configured (no GD_* env vars).
@@ -120,7 +133,7 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
                     id='tab__dashboard__table__tiles'
                 >
                     {actions.map(icons => {
-                        const { icon, content, callback, id } = icons;
+                        const { icon, content, aria_label, callback, id } = icons;
                         return (
                             <div
                                 key={id}
@@ -128,20 +141,17 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
                                     'tab__dashboard__table__block--minimized': has_dashboard_strategies && is_mobile,
                                 })}
                             >
-                                <div
+                                <button
+                                    type='button'
+                                    aria-label={aria_label}
                                     className={classNames('tab__dashboard__table__images', {
                                         'tab__dashboard__table__images--minimized': has_dashboard_strategies,
                                     })}
-                                    width='8rem'
-                                    height='8rem'
-                                    icon={icon}
                                     id={id}
-                                    onClick={() => {
-                                        callback();
-                                    }}
+                                    onClick={callback}
                                 >
                                     {icon}
-                                </div>
+                                </button>
                                 <Text color='prominent' size={is_mobile ? 'xxs' : 'xs'}>
                                     {content}
                                 </Text>
