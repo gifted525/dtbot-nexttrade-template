@@ -10,14 +10,7 @@ import MobileFullPageModal from '@/components/shared_ui/mobile-full-page-modal';
 import Text from '@/components/shared_ui/text';
 import { DBOT_TABS } from '@/constants/bot-contents';
 import { useStore } from '@/hooks/useStore';
-import {
-    DerivLightBotBuilderIcon,
-    DerivLightGoogleDriveIcon,
-    DerivLightLocalDeviceIcon,
-    DerivLightMyComputerIcon,
-    DerivLightQuickStrategyIcon,
-} from '@deriv/quill-icons/Illustration';
-import { LabelPairedChartLineCaptionRegularIcon } from '@deriv/quill-icons/LabelPaired';
+import { DerivLightGoogleDriveIcon } from '@deriv/quill-icons/Illustration';
 import { Localize, localize } from '@deriv-com/translations';
 import { useDevice } from '@deriv-com/ui';
 /* [AI] - Analytics event tracking removed - see migrate-docs/MONITORING_PACKAGES.md for re-implementation guide */
@@ -31,7 +24,9 @@ type TCardProps = {
 
 type TCardArray = {
     id: string;
-    icon: React.ReactElement;
+    icon?: React.ReactElement;
+    image_src?: string;
+    label_in_image?: boolean;
     content: React.ReactElement;
     aria_label: string;
     callback: () => void;
@@ -61,11 +56,9 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
     const actions: TCardArray[] = [
         {
             id: 'my-computer',
-            icon: is_mobile ? (
-                <DerivLightLocalDeviceIcon height='48px' width='48px' />
-            ) : (
-                <DerivLightMyComputerIcon height='48px' width='48px' />
-            ),
+            image_src:
+                'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202026-12-15%20234231-8rPW821XCFNgngPJBBnOMYB6hiGSDo.png',
+            label_in_image: true,
             content: is_mobile ? <Localize i18n_default_text='Local' /> : <Localize i18n_default_text='My computer' />,
             aria_label: localize('Open local file'),
             callback: () => {
@@ -87,7 +80,9 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
         },
         {
             id: 'bot-builder',
-            icon: <DerivLightBotBuilderIcon height='48px' width='48px' />,
+            image_src:
+                'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202026-12-15%20234325-EVQhkHew8oFKtYzcD4jnQopPLq64kZ.png',
+            label_in_image: true,
             content: <Localize i18n_default_text='Bot Builder' />,
             aria_label: localize('Open Bot Builder'),
             callback: () => {
@@ -98,7 +93,9 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
         },
         {
             id: 'quick-strategy',
-            icon: <DerivLightQuickStrategyIcon height='48px' width='48px' />,
+            image_src:
+                'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202026-12-15%20234348-aTRDc5JTR1KyFZSbQlIi0CU6fSamEp.png',
+            label_in_image: true,
             content: <Localize i18n_default_text='Quick strategy' />,
             aria_label: localize('Open Quick strategy'),
             callback: () => {
@@ -110,7 +107,8 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
         },
         {
             id: 'analysis-tool',
-            icon: <LabelPairedChartLineCaptionRegularIcon height='48px' width='48px' fill='var(--text-general)' />,
+            image_src:
+                'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Screenshot%202026-12-15%20234422-xc6cajFz3cHomC0mg00BWCKuR9tOJV.png',
             content: <Localize i18n_default_text='Analysis Tool' />,
             aria_label: localize('Open Analysis Tool'),
             callback: () => setActiveTab(DBOT_TABS.ANALYSIS_TOOL),
@@ -133,12 +131,13 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
                     id='tab__dashboard__table__tiles'
                 >
                     {actions.map(icons => {
-                        const { icon, content, aria_label, callback, id } = icons;
+                        const { icon, image_src, label_in_image, content, aria_label, callback, id } = icons;
                         return (
                             <div
                                 key={id}
                                 className={classNames('tab__dashboard__table__block', {
                                     'tab__dashboard__table__block--minimized': has_dashboard_strategies && is_mobile,
+                                    'tab__dashboard__table__block--image-card': !!image_src,
                                 })}
                             >
                                 <button
@@ -146,15 +145,22 @@ const Cards = observer(({ is_mobile, has_dashboard_strategies }: TCardProps) => 
                                     aria-label={aria_label}
                                     className={classNames('tab__dashboard__table__images', {
                                         'tab__dashboard__table__images--minimized': has_dashboard_strategies,
+                                        'tab__dashboard__table__images--image-card': !!image_src,
                                     })}
                                     id={id}
                                     onClick={callback}
                                 >
-                                    {icon}
+                                    {image_src ? (
+                                        <img src={image_src} className='tab__dashboard__table__image' alt='' aria-hidden='true' />
+                                    ) : (
+                                        icon
+                                    )}
                                 </button>
-                                <Text color='prominent' size={is_mobile ? 'xxs' : 'xs'}>
-                                    {content}
-                                </Text>
+                                {!label_in_image && (
+                                    <Text color='prominent' size={is_mobile ? 'xxs' : 'xs'}>
+                                        {content}
+                                    </Text>
+                                )}
                             </div>
                         );
                     })}
