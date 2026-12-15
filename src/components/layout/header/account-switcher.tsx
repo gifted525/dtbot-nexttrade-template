@@ -122,6 +122,15 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                         </div>
                         {(typeof balance !== 'undefined' || !currency) && (
                             <div className='acc-info__balance-section'>
+                                <span
+                                    className={classNames('acc-info__account-badge', {
+                                        'acc-info__account-badge--demo': isVirtual,
+                                    })}
+                                    aria-label={isVirtual ? 'Demo account' : 'Real account'}
+                                    title={isVirtual ? 'Demo account' : 'Real account'}
+                                >
+                                    {isVirtual ? 'D' : 'USD'}
+                                </span>
                                 <p
                                     data-testid='dt_balance'
                                     className={classNames('acc-info__balance', {

@@ -742,6 +742,28 @@
     @include flex-center;
 }
 
+.free-bots {
+    align-items: flex-start;
+    display: flex;
+    justify-content: center;
+    min-height: calc(100vh - 18rem);
+    padding: 7.2rem 2.4rem;
+    text-align: center;
+
+    &__message {
+        max-width: 48rem;
+    }
+
+    &__title {
+        margin-bottom: 0.8rem;
+    }
+
+    &__description {
+        line-height: 1.5;
+        margin: 0;
+    }
+}
+
 .beta-server-bot {
     color: var(--brand-red-coral);
     margin-left: 8px;

@@ -86,10 +86,17 @@ describe('AccountSwitcher', () => {
         expect(container).toBeEmptyDOMElement();
     });
 
-    it('renders active account type and balance', () => {
+    it('renders the real account badge before its balance', () => {
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
         expect(screen.getByText('Real account')).toBeInTheDocument();
         expect(screen.getByTestId('dt_balance')).toHaveTextContent('100.00 USD');
+        expect(screen.getByLabelText('Real account')).toHaveTextContent('USD');
+    });
+
+    it('renders the demo account badge before its balance', () => {
+        render(<AccountSwitcher activeAccount={{ ...mockActiveAccount, isVirtual: true }} />);
+        expect(screen.getByText('Demo account')).toBeInTheDocument();
+        expect(screen.getByLabelText('Demo account')).toHaveTextContent('D');
     });
 
     it('opens dropdown on click when multiple accounts exist', () => {
