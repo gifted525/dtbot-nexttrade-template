@@ -1,12 +1,29 @@
 .app-root {
-    height: 100vh;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
     width: 100vw;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.6rem;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: #030008;
 
-    .load-message {
-        margin-top: 6rem;
+    &__loading-art {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    &__sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
     }
 }
