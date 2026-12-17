@@ -90,7 +90,15 @@ describe('AccountSwitcher', () => {
         render(<AccountSwitcher activeAccount={mockActiveAccount} />);
         expect(screen.getByText('Real account')).toBeInTheDocument();
         expect(screen.getByTestId('dt_balance')).toHaveTextContent('100.00 USD');
-        expect(screen.getByLabelText('Real account')).toHaveTextContent('USD');
+        expect(screen.getByLabelText('Real USD account')).toHaveTextContent('🇺🇸');
+        expect(screen.getByLabelText('United States flag')).toBeInTheDocument();
+    });
+
+    it('shows the US flag logo only for real USD accounts', () => {
+        const nonUsdAccount = { ...mockActiveAccount, currency: 'EUR' };
+        render(<AccountSwitcher activeAccount={nonUsdAccount} />);
+        expect(screen.queryByLabelText('United States flag')).not.toBeInTheDocument();
+        expect(screen.getByLabelText('Real account')).toHaveTextContent('EUR');
     });
 
     it('renders the demo account badge before its balance', () => {

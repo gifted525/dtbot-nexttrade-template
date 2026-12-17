@@ -68,6 +68,7 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
     if (!activeAccount) return null;
 
     const { currency, isVirtual, balance } = activeAccount;
+    const isRealUsdAccount = !isVirtual && currency === 'USD';
     const showChevron = !isSingleAccount && !is_bot_running;
 
     return (
@@ -125,11 +126,12 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                 <span
                                     className={classNames('acc-info__account-badge', {
                                         'acc-info__account-badge--demo': isVirtual,
+                                        'acc-info__account-badge--real-usd': isRealUsdAccount,
                                     })}
-                                    aria-label={isVirtual ? 'Demo account' : 'Real account'}
-                                    title={isVirtual ? 'Demo account' : 'Real account'}
+                                    aria-label={isVirtual ? 'Demo account' : isRealUsdAccount ? 'Real USD account' : 'Real account'}
+                                    title={isVirtual ? 'Demo account' : isRealUsdAccount ? 'Real USD account' : 'Real account'}
                                 >
-                                    {isVirtual ? 'D' : 'USD'}
+                                    {isVirtual ? 'D' : isRealUsdAccount ? <span role='img' aria-label='United States flag'>🇺🇸</span> : currency}
                                 </span>
                                 <p
                                     data-testid='dt_balance'
