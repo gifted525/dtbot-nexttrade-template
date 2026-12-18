@@ -5,15 +5,12 @@ import { observer } from 'mobx-react-lite';
 import { useLocation, useNavigate } from 'react-router';
 import ChunkLoader from '@/components/loader/chunk-loader';
 import { generateOAuthURL } from '@/components/shared';
-import { redirectToOAuthFromUserGesture } from '@/external/deriv-core';
 import DesktopWrapper from '@/components/shared_ui/desktop-wrapper';
 import Dialog from '@/components/shared_ui/dialog';
 import MobileWrapper from '@/components/shared_ui/mobile-wrapper';
 import Tabs from '@/components/shared_ui/tabs/tabs';
 import TradeTypeConfirmationModal from '@/components/trade-type-confirmation-modal';
 import TradingViewModal from '@/components/trading-view-chart/trading-view-modal';
-import AnalysisToolModal from '@/components/analysis-tool/analysis-tool-modal';
-import AnalysisToolContent from '@/components/analysis-tool/analysis-tool-content';
 import { DBOT_TABS, TAB_IDS } from '@/constants/bot-contents';
 import { api_base, updateWorkspaceName } from '@/external/bot-skeleton';
 import { CONNECTION_STATUS } from '@/external/bot-skeleton/services/api/observables/connection-status-stream';
@@ -45,7 +42,6 @@ import RunPanel from '../../components/run-panel';
 import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
 import RunStrategy from '../dashboard/run-strategy';
-import FreeBots from './free-bots';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
@@ -82,7 +78,7 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'free_bots', 'bot_builder', 'analysis_tool', 'chart', 'tutorial'];
+    const hash = ['dashboard', 'bot_builder', 'chart', 'tutorial'];
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
@@ -362,8 +358,12 @@ const AppWrapper = observer(() => {
 
     // [AI]
     const handleLoginGeneration = async () => {
-        const redirected = await redirectToOAuthFromUserGesture(() => generateOAuthURL());
-        if (!redirected) console.error('OAuth redirect was not completed');
+        const oauthUrl = await generateOAuthURL();
+        if (oauthUrl) {
+            window.location.replace(oauthUrl);
+        } else {
+            console.error('Failed to generate OAuth URL');
+        }
     };
     // [/AI]
     return (
@@ -393,12 +393,6 @@ const AppWrapper = observer(() => {
                                 <Dashboard handleTabChange={handleTabChange} />
                             </div>
                             <div
-                                label={<Localize i18n_default_text='Free Bots' />}
-                                id='id-free-bots'
-                            >
-                                <FreeBots handleTabChange={handleTabChange} />
-                            </div>
-                            <div
                                 label={
                                     <>
                                         <LabelPairedPuzzlePieceTwoCaptionBoldIcon
@@ -411,21 +405,6 @@ const AppWrapper = observer(() => {
                                 }
                                 id='id-bot-builder'
                             />
-                            <div
-                                label={
-                                    <>
-                                        <LabelPairedChartLineCaptionRegularIcon
-                                            height='24px'
-                                            width='24px'
-                                            fill='var(--text-general)'
-                                        />
-                                        <Localize i18n_default_text='Analysis Tool' />
-                                    </>
-                                }
-                                id='id-analysis-tool'
-                            >
-                                <AnalysisToolContent />
-                            </div>
                             <div
                                 label={
                                     <>
@@ -485,7 +464,6 @@ const AppWrapper = observer(() => {
                 </div>
                 <ChartModal />
                 <TradingViewModal />
-                <AnalysisToolModal />
             </DesktopWrapper>
             <MobileWrapper>{!is_open && <RunPanel />}</MobileWrapper>
             <Dialog

@@ -395,20 +395,10 @@
             }
 
             &__images {
-                appearance: none;
                 background-color: var(--general-section-1);
-                border: 0;
-                color: inherit;
-                cursor: pointer;
-                font: inherit;
                 margin-bottom: 0.8rem;
                 border-radius: 0.8rem;
                 padding: 1.6rem;
-
-                &:focus-visible {
-                    outline: 2px solid var(--text-prominent);
-                    outline-offset: 2px;
-                }
 
                 &--minimized {
                     @include mobile-or-tablet-screen {

@@ -9,8 +9,6 @@ import { useSmartChartAdaptor } from '@/hooks/useSmartChartAdaptor';
 import { useStore } from '@/hooks/useStore';
 import { ChartTitle, SmartChart, TGranularity, TStateChangeListener } from '@deriv-com/smartcharts-champion';
 import { useDevice } from '@deriv-com/ui';
-import { LabelPairedChartTradingviewMdRegularIcon } from '@deriv/quill-icons/LabelPaired';
-import { localize } from '@deriv-com/translations';
 import ToolbarWidgets from './toolbar-widgets';
 import '@deriv-com/smartcharts-champion/dist/smartcharts.css';
 
@@ -19,7 +17,6 @@ const Chart = observer(({ show_digits_stats }: { show_digits_stats: boolean }) =
     const { common, ui } = useStore();
     const { chart_store, run_panel, dashboard } = useStore();
     const [isSafari, setIsSafari] = useState(false);
-    const [isTradingViewOpen, setIsTradingViewOpen] = useState(false);
 
     const {
         chart_type,
@@ -123,34 +120,13 @@ const Chart = observer(({ show_digits_stats }: { show_digits_stats: boolean }) =
                 chartData={{ activeSymbols: chartData.activeSymbols, tradingTimes: chartData.tradingTimes }}
                 settings={settings}
                 symbol={symbol}
-                topWidgets={() => (
-                    <div className='dashboard__chart-top-widgets'>
-                        <ChartTitle onChange={onSymbolChange} />
-                        <button
-                            className={`dashboard__chart-tradingview-tab${isTradingViewOpen ? ' dashboard__chart-tradingview-tab--active' : ''}`}
-                            type='button'
-                            aria-pressed={isTradingViewOpen}
-                            onClick={() => setIsTradingViewOpen(isOpen => !isOpen)}
-                        >
-                            <LabelPairedChartTradingviewMdRegularIcon aria-hidden='true' />
-                            <span>{localize('TRADING VIEW')}</span>
-                        </button>
-                    </div>
-                )}
+                topWidgets={() => <ChartTitle onChange={onSymbolChange} />}
                 isConnectionOpened={is_connection_opened}
                 getMarketsOrder={getMarketsOrder}
                 isLive
                 leftMargin={80}
                 drawingToolFloatingMenuPosition={isMobile ? { x: 100, y: 100 } : { x: 200, y: 200 }}
             />
-            {isTradingViewOpen && (
-                <iframe
-                    className='dashboard__chart-tradingview-frame'
-                    title={localize('Deriv TradingView chart')}
-                    src='https://charts.deriv.com/deriv?hide-signup=true'
-                    loading='lazy'
-                />
-            )}
         </div>
     );
 });

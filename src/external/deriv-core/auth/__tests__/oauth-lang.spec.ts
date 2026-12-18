@@ -3,7 +3,7 @@
  * authorize URL carried no `lang` (#804). `packages/core`'s twin already
  * appended it — bot's vendored copy had drifted.
  */
-import { buildAuthorizationUrl, buildSignUpUrl, redirectToOAuthFromUserGesture } from '../oauth';
+import { buildAuthorizationUrl, buildSignUpUrl } from '../oauth';
 import type { AuthConfig } from '../../types';
 
 jest.mock('../../config/urls', () => ({
@@ -74,27 +74,4 @@ it('sign-up keeps prompt=registration once lang is appended', async () => {
     const params = new URL(url).searchParams;
     expect(params.get('prompt')).toBe('registration');
     expect(params.get('lang')).toBe('FR');
-});
-
-it('opens OAuth outside the embedded app and carries only PKCE state to the callback tab', async () => {
-    const authWindow = {
-        sessionStorage: { setItem: jest.fn() },
-        opener: window,
-        location: { replace: jest.fn() },
-        closed: false,
-        close: jest.fn(),
-    } as unknown as Window;
-    const openSpy = jest.spyOn(window, 'open').mockReturnValue(authWindow);
-
-    sessionStorage.setItem('oauth_csrf_token', 'csrf-state');
-    sessionStorage.setItem('oauth_code_verifier', 'pkce-verifier');
-
-    await expect(redirectToOAuthFromUserGesture(async () => 'https://auth.example.com/oauth2/auth'))
-        .resolves.toBe(true);
-
-    expect(authWindow.sessionStorage.setItem).toHaveBeenCalledWith('oauth_csrf_token', 'csrf-state');
-    expect(authWindow.sessionStorage.setItem).toHaveBeenCalledWith('oauth_code_verifier', 'pkce-verifier');
-    expect(authWindow.opener).toBeNull();
-    expect(authWindow.location.replace).toHaveBeenCalledWith('https://auth.example.com/oauth2/auth');
-    openSpy.mockRestore();
 });

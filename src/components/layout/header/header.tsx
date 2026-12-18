@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import clsx from 'clsx';
 import { observer } from 'mobx-react-lite';
 import { generateOAuthURL } from '@/components/shared';
-import { redirectToOAuthFromUserGesture } from '@/external/deriv-core';
 import Button from '@/components/shared_ui/button';
 import useActiveAccount from '@/hooks/api/account/useActiveAccount';
 import { useApiBase } from '@/hooks/useApiBase';
@@ -87,8 +86,13 @@ const AppHeader = observer(() => {
     const handleSignup = useCallback(async () => {
         try {
             setIsAuthorizing(true);
-            const redirected = await redirectToOAuthFromUserGesture(() => generateOAuthURL('registration'));
-            if (!redirected) setIsAuthorizing(false);
+            const oauthUrl = await generateOAuthURL('registration');
+            if (oauthUrl) {
+                window.location.replace(oauthUrl);
+            } else {
+                console.error('Failed to generate OAuth URL for signup');
+                setIsAuthorizing(false);
+            }
         } catch (error) {
             console.error('Signup redirection failed:', error);
             setIsAuthorizing(false);
@@ -97,11 +101,22 @@ const AppHeader = observer(() => {
 
     const handleLogin = useCallback(async () => {
         try {
+            // Set authorizing state immediately when login is clicked
             setIsAuthorizing(true);
-            const redirected = await redirectToOAuthFromUserGesture(() => generateOAuthURL());
-            if (!redirected) setIsAuthorizing(false);
+
+            // Generate OAuth URL with CSRF token and PKCE parameters
+            const oauthUrl = await generateOAuthURL();
+
+            if (oauthUrl) {
+                // Redirect to OAuth URL
+                window.location.replace(oauthUrl);
+            } else {
+                console.error('Failed to generate OAuth URL');
+                setIsAuthorizing(false);
+            }
         } catch (error) {
             console.error('Login redirection failed:', error);
+            // Reset authorizing state if redirection fails
             setIsAuthorizing(false);
         }
     }, [setIsAuthorizing]);

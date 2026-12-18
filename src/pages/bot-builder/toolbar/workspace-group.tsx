@@ -21,12 +21,7 @@ import ToolbarIcon from './toolbar-icon';
 
 const WorkspaceGroup = observer(() => {
     const { dashboard, toolbar, load_modal, save_modal } = useStore();
-    const {
-        setPreviewOnPopup,
-        setChartModalVisibility,
-        setTradingViewModalVisibility,
-        setAnalysisToolModalVisibility,
-    } = dashboard;
+    const { setPreviewOnPopup, setChartModalVisibility, setTradingViewModalVisibility } = dashboard;
     const { has_redo_stack, has_undo_stack, onResetClick, onSortClick, onUndoClick, onZoomInOutClick } = toolbar;
     const { toggleSaveModal } = save_modal;
     const { toggleLoadModal } = load_modal;
@@ -117,25 +112,6 @@ const WorkspaceGroup = observer(() => {
                                 >
                                     <LabelPairedChartTradingviewMdRegularIcon />
                                 </span>
-                            }
-                        />
-                        <ToolbarIcon
-                            popover_message={localize('Analysis Tool')}
-                            icon={
-                                <button
-                                    className='toolbar__icon toolbar__analysis-tool-button'
-                                    id='db-toolbar__analysis-tool-button'
-                                    type='button'
-                                    aria-label={localize('Analysis Tool')}
-                                    onClick={setAnalysisToolModalVisibility}
-                                >
-                                    <span className='analysis-tool-dots' aria-hidden='true'>
-                                        <span className='analysis-tool-dots__dot analysis-tool-dots__dot--green' />
-                                        <span className='analysis-tool-dots__dot analysis-tool-dots__dot--yellow' />
-                                        <span className='analysis-tool-dots__dot analysis-tool-dots__dot--red' />
-                                        <span className='analysis-tool-dots__dot analysis-tool-dots__dot--blue' />
-                                    </span>
-                                </button>
                             }
                         />
                     </>

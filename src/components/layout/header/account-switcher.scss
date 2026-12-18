@@ -152,34 +152,6 @@
     &__balance-section {
         display: flex;
         align-items: center;
-        gap: 0.6rem;
-    }
-
-    &__account-badge {
-        align-items: center;
-        background: var(--general-main-1);
-        border: 1px solid var(--status-success);
-        border-radius: 0.7rem;
-        color: var(--status-success);
-        display: inline-flex;
-        flex: 0 0 auto;
-        font-size: 1rem;
-        font-weight: 700;
-        height: 2.4rem;
-        justify-content: center;
-        letter-spacing: 0.04em;
-        line-height: 1;
-        min-width: 2.4rem;
-        padding: 0 0.6rem;
-
-        &--demo {
-            background: $color-yellow;
-            border-color: $color-yellow;
-            border-radius: 50%;
-            color: var(--text-prominent);
-            padding: 0;
-            width: 2.4rem;
-        }
     }
 
     &__balance {
