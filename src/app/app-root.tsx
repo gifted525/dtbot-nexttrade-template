@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import ErrorBoundary from '@/components/error-component/error-boundary';
 import ErrorComponent from '@/components/error-component/error-component';
-import ChunkLoader from '@/components/loader/chunk-loader';
+import MustangLoader from '@/components/loader/mustang-loader';
 import { api_base } from '@/external/bot-skeleton';
 import { useStore } from '@/hooks/useStore';
 import { localize } from '@deriv-com/translations';
@@ -11,7 +11,7 @@ import './app-root.scss';
 const AppContent = lazy(() => import('./app-content'));
 
 const AppRootLoader = () => {
-    return <ChunkLoader message={localize('Loading...')} />;
+    return <MustangLoader message={localize('Starting NEXTTRADE...')} />;
 };
 
 const ErrorComponentWrapper = observer(() => {
@@ -37,6 +37,12 @@ const AppRoot = () => {
     const store = useStore();
     const api_base_initialized = useRef(false);
     const [is_api_initialized, setIsApiInitialized] = useState(false);
+    const [is_loader_complete, setIsLoaderComplete] = useState(false);
+
+    useEffect(() => {
+        const loaderTimer = setTimeout(() => setIsLoaderComplete(true), 2500);
+        return () => clearTimeout(loaderTimer);
+    }, []);
 
     // Initialize API
     useEffect(() => {
@@ -65,7 +71,7 @@ const AppRoot = () => {
         return () => clearTimeout(timeoutId);
     }, []);
 
-    if (!store || !is_api_initialized) return <AppRootLoader />;
+    if (!store || !is_api_initialized || !is_loader_complete) return <AppRootLoader />;
 
     return (
         <Suspense fallback={<AppRootLoader />}>

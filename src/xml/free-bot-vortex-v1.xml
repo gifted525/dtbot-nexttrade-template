@@ -1,0 +1,348 @@
+<xml xmlns="https://developers.google.com/blockly/xml" is_dbot="true" collection="false">
+  <variables>
+    <variable id="r[{-O2cR[D*b%LKgXtaD">Take_Profit</variable>
+    <variable id="mgO5(,i|ov%Jae:QTzu^">initial stake</variable>
+    <variable id="f+jZRH^(xWsr=L^=4CSF">Martingale_Loss</variable>
+    <variable id="]+-rD?1,]0]4@O5raN0F">stake</variable>
+    <variable id="T,)!LQ?~;*KHBLhmNd^W">Loss_Count</variable>
+  </variables>
+  <block type="trade_definition" id="Ue:c:mj,{^,;B:*.rGvV" deletable="false" x="0" y="110">
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market" id="-LkTzj-9gju;E}Y;;w)u" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">R_100</field>
+        <next>
+          <block type="trade_definition_tradetype" id="W$fS-h^zx4%$7l4RFF|v" deletable="false" movable="false">
+            <field name="TRADETYPECAT_LIST">digits</field>
+            <field name="TRADETYPE_LIST">evenodd</field>
+            <next>
+              <block type="trade_definition_contracttype" id="%:gs:`rxnU|E2nohI@-0" deletable="false" movable="false">
+                <field name="TYPE_LIST">DIGITEVEN</field>
+                <next>
+                  <block type="trade_definition_candleinterval" id="QmUw{y@Vz_C_^|YA+SD)" deletable="false" movable="false">
+                    <field name="CANDLEINTERVAL_LIST">60</field>
+                    <next>
+                      <block type="trade_definition_restartbuysell" id="@uKR:wO}%QRD[rXyG/xD" deletable="false" movable="false">
+                        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+                        <next>
+                          <block type="trade_definition_restartonerror" id="aPwOf%sD0%x^u1p-dLv|" deletable="false" movable="false">
+                            <field name="RESTARTONERROR">TRUE</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="INITIALIZATION">
+      <block type="variables_set" id="S)G^qbNIr~^Oj:UFhofO">
+        <field name="VAR" id="r[{-O2cR[D*b%LKgXtaD">Take_Profit</field>
+        <value name="VALUE">
+          <block type="math_number" id="=bu12TzKqy*-2l*:]@9d">
+            <field name="NUM">5</field>
+          </block>
+        </value>
+        <next>
+          <block type="variables_set" id="k~5nAe]9l5s.,HKWjL!?">
+            <field name="VAR" id="f+jZRH^(xWsr=L^=4CSF">Martingale_Loss</field>
+            <value name="VALUE">
+              <block type="math_number" id="F#X.MM1-VUS=^}))%1Rf">
+                <field name="NUM">3</field>
+              </block>
+            </value>
+            <next>
+              <block type="variables_set" id="va~q)n*:bD#P$X@GP)Sj">
+                <field name="VAR" id="]+-rD?1,]0]4@O5raN0F">stake</field>
+                <value name="VALUE">
+                  <block type="math_number" id="$S:U#W%zXN/$+};;cffm">
+                    <field name="NUM">1.58</field>
+                  </block>
+                </value>
+                <next>
+                  <block type="procedures_callnoreturn" id="%#hN!B]l4?_3U/zEKGT6">
+                    <mutation xmlns="http://www.w3.org/1999/xhtml" name="Run info"></mutation>
+                    <data>v+rQhlb%-S6^*j]gU:[D</data>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+    <statement name="SUBMARKET">
+      <block type="trade_definition_tradeoptions" id=";X}=)#A_RmoZ!)nvC3}6">
+        <mutation xmlns="http://www.w3.org/1999/xhtml" has_first_barrier="false" has_second_barrier="false" has_prediction="false"></mutation>
+        <field name="DURATIONTYPE_LIST">t</field>
+        <value name="DURATION">
+          <shadow type="math_number_positive" id="3m$BP:pSwgZ1V9;w6{G/">
+            <field name="NUM">1</field>
+          </shadow>
+        </value>
+        <value name="AMOUNT">
+          <shadow type="math_number_positive" id="UwUlH~BBn!A-n4|@t/tX">
+            <field name="NUM">0.35</field>
+          </shadow>
+          <block type="variables_get" id="y,9-L]}k$0rZyeRDUw86">
+            <field name="VAR" id="]+-rD?1,]0]4@O5raN0F">stake</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+  <block type="after_purchase" id="-l5:Y!$)%?XCvL7P6xW3" x="714" y="110">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="controls_if" id="_xd-mFv,6M_D^xQ7V6N{" collapsed="true">
+        <mutation xmlns="http://www.w3.org/1999/xhtml" else="1"></mutation>
+        <value name="IF0">
+          <block type="logic_compare" id="(U!-,,g7s`CJtkA[zc`q">
+            <field name="OP">GTE</field>
+            <value name="A">
+              <block type="total_profit" id="T2zgm}mYxw%+-ESP}1IV"></block>
+            </value>
+            <value name="B">
+              <block type="variables_get" id="3*#kK!xJ.O1EgG6]a:gn">
+                <field name="VAR" id="r[{-O2cR[D*b%LKgXtaD">Take_Profit</field>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="text_join" id="@Jm:D^1(]7i^m916DGfh">
+            <field name="VARIABLE" id="r[{-O2cR[D*b%LKgXtaD">Take_Profit</field>
+            <statement name="STACK">
+              <block type="text_statement" id="Jg4#hvt*aqFKj:k#x8q9">
+                <value name="TEXT">
+                  <shadow type="text" id="iFD6X_}=2rvMoz3U^nXX">
+                    <field name="TEXT">Big up, keep pocketing green and blues</field>
+                  </shadow>
+                </value>
+                <next>
+                  <block type="text_statement" id="LNJuQP$Q}b=k{(8te.n?">
+                    <value name="TEXT">
+                      <shadow type="text" id="CgKcE]KD:u2(053,4)D$">
+                        <field name="TEXT">==</field>
+                      </shadow>
+                    </value>
+                    <next>
+                      <block type="text_statement" id="X0|A9uw`rgqX:bq@DFm~">
+                        <value name="TEXT">
+                          <shadow type="text" id="3}c7,X-8WD/ez]iS|]g7">
+                            <field name="TEXT"></field>
+                          </shadow>
+                          <block type="total_profit" id="f.}wIhJ=F|H1Ns0nS^Yh"></block>
+                        </value>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </statement>
+            <next>
+              <block type="text_print" id="BdxTo~V?9C#u9*6/8@{t">
+                <value name="TEXT">
+                  <shadow type="text" id="$MKA6Gz_PYKon{??5^fw">
+                    <field name="TEXT">Nice work! Keep stacking those green profits.💸💸</field>
+                  </shadow>
+                  <block type="variables_get" id="Z%no#bPH6@t)}-oN9w=^">
+                    <field name="VAR" id="r[{-O2cR[D*b%LKgXtaD">Take_Profit</field>
+                  </block>
+                </value>
+              </block>
+            </next>
+          </block>
+        </statement>
+        <statement name="ELSE">
+          <block type="controls_if" id="Uo!R=024o3G-hR{/dE,K">
+            <mutation xmlns="http://www.w3.org/1999/xhtml" else="1"></mutation>
+            <value name="IF0">
+              <block type="contract_check_result" id="FOE]{~Qzi^whRu;iyRh{">
+                <field name="CHECK_RESULT">win</field>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="variables_set" id="dbPn~~O~lT5-~7mZ1(Mc">
+                <field name="VAR" id="]+-rD?1,]0]4@O5raN0F">stake</field>
+                <value name="VALUE">
+                  <block type="variables_get" id="P}/7%4|i6gt,ikE]+WD]">
+                    <field name="VAR" id="mgO5(,i|ov%Jae:QTzu^">initial stake</field>
+                  </block>
+                </value>
+                <next>
+                  <block type="variables_set" id="T3R-FHsU;Gw:}.l5p(t8">
+                    <field name="VAR" id="T,)!LQ?~;*KHBLhmNd^W">Loss_Count</field>
+                    <value name="VALUE">
+                      <block type="math_number" id=")2g#:?Tgp8/*i#T.o6hf">
+                        <field name="NUM">1</field>
+                      </block>
+                    </value>
+                    <next>
+                      <block type="notify" id="197|EQ8:{D0;UX`S#Hs)">
+                        <field name="NOTIFICATION_TYPE">info</field>
+                        <field name="NOTIFICATION_SOUND">earned-money</field>
+                        <value name="MESSAGE">
+                          <shadow type="text" id="]`,Ky?.+UAfG}T3bj73j">
+                            <field name="TEXT">Money earned</field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </statement>
+            <statement name="ELSE">
+              <block type="variables_set" id="xoQNS8~-}#A*{DsSSW{k">
+                <field name="VAR" id="]+-rD?1,]0]4@O5raN0F">stake</field>
+                <value name="VALUE">
+                  <block type="math_arithmetic" id="JvmuI;K(eOhVFQW.N?er">
+                    <field name="OP">MULTIPLY</field>
+                    <value name="A">
+                      <shadow type="math_number" id="J?-E]nXHZzURQbflx]s*">
+                        <field name="NUM">1</field>
+                      </shadow>
+                      <block type="variables_get" id="qwo;x4$;Ew^/cOtz#]Sz">
+                        <field name="VAR" id="]+-rD?1,]0]4@O5raN0F">stake</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <shadow type="math_number" id="BoM^K+eqtLfMyh#xn5Ah">
+                        <field name="NUM">1.58</field>
+                      </shadow>
+                    </value>
+                  </block>
+                </value>
+                <next>
+                  <block type="notify" id="P1GWOYi0-LBvV^dLaKGQ">
+                    <field name="NOTIFICATION_TYPE">error</field>
+                    <field name="NOTIFICATION_SOUND">error</field>
+                    <value name="MESSAGE">
+                      <shadow type="text" id="uNLRj.5vyD8IQocnS!t;">
+                        <field name="TEXT">Money earned</field>
+                      </shadow>
+                    </value>
+                    <next>
+                      <block type="math_change" id="xK(!`#*Kxa0SR2oc:N@0">
+                        <field name="VAR" id="T,)!LQ?~;*KHBLhmNd^W">Loss_Count</field>
+                        <value name="DELTA">
+                          <shadow type="math_number" id="qP_pWdjUc@pxvY)dC:F~">
+                            <field name="NUM">1</field>
+                          </shadow>
+                        </value>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </statement>
+            <next>
+              <block type="controls_if" id="P3^L=IKUps9buQI,VBi5">
+                <mutation xmlns="http://www.w3.org/1999/xhtml" else="1"></mutation>
+                <value name="IF0">
+                  <block type="logic_compare" id="odsb?]%`%$ohn4jJx(q;">
+                    <field name="OP">LTE</field>
+                    <value name="A">
+                      <block type="variables_get" id="l9zy[7IzehkBHQ0cm3w`">
+                        <field name="VAR" id="T,)!LQ?~;*KHBLhmNd^W">Loss_Count</field>
+                      </block>
+                    </value>
+                    <value name="B">
+                      <block type="variables_get" id="8t=@In^!}l_ZXM5xLY:o">
+                        <field name="VAR" id="f+jZRH^(xWsr=L^=4CSF">Martingale_Loss</field>
+                      </block>
+                    </value>
+                  </block>
+                </value>
+                <statement name="DO0">
+                  <block type="trade_again" id="fEY[i+P.aV|h8WQzs6y`"></block>
+                </statement>
+                <statement name="ELSE">
+                  <block type="text_join" id="+ar|`qmXqh/Dy?C~FFey">
+                    <field name="VARIABLE" id="f+jZRH^(xWsr=L^=4CSF">Martingale_Loss</field>
+                    <statement name="STACK">
+                      <block type="text_statement" id="cAXmMYwyNO#OMQp!2f/)">
+                        <value name="TEXT">
+                          <shadow type="text" id="1W8V{B8=_8pFrQ!n]znW">
+                            <field name="TEXT">upps your stop loss has reached 😢😢😢</field>
+                          </shadow>
+                        </value>
+                        <next>
+                          <block type="text_statement" id="fYhG!sd5B@deaMFTW-k.">
+                            <value name="TEXT">
+                              <shadow type="text" id="!gRrp#8XO9/e69Lx52be">
+                                <field name="TEXT">==</field>
+                              </shadow>
+                            </value>
+                            <next>
+                              <block type="text_statement" id="hucDX+jG]Ts{c;+i(~Qa">
+                                <value name="TEXT">
+                                  <shadow type="text" id="3}c7,X-8WD/ez]iS|]g7">
+                                    <field name="TEXT"></field>
+                                  </shadow>
+                                  <block type="total_profit" id=",J%Z~O[-,)$PBfNf8Oe8"></block>
+                                </value>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+                    <next>
+                      <block type="text_print" id="Fs-O*w%w-qB|9XXX*V0Y">
+                        <value name="TEXT">
+                          <shadow type="text" id="Zq/EB)WU,S--Vn#YC,Ya">
+                            <field name="TEXT">Oops! Your stop loss has been triggered.😢</field>
+                          </shadow>
+                          <block type="variables_get" id="z[Xj|X;Z_%]V!UQtt9[h">
+                            <field name="VAR" id="f+jZRH^(xWsr=L^=4CSF">Martingale_Loss</field>
+                          </block>
+                        </value>
+                      </block>
+                    </next>
+                  </block>
+                </statement>
+              </block>
+            </next>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+  <block type="before_purchase" id="zJ[ow7yQ%`=ZHQKDnPMf" collapsed="true" deletable="false" x="0" y="920">
+    <statement name="BEFOREPURCHASE_STACK">
+      <block type="purchase" id="H:2`~({|C:%sI{[g`Y6]">
+        <field name="PURCHASE_LIST">DIGITEVEN</field>
+      </block>
+    </statement>
+  </block>
+  <block type="procedures_defnoreturn" id="v+rQhlb%-S6^*j]gU:[D" collapsed="true" x="0" y="1016">
+    <field name="NAME">Run info</field>
+    <comment pinned="false" h="80" w="160">Describe this function...</comment>
+    <statement name="STACK">
+      <block type="variables_set" id="EwjM]p$rnpH9E8xd-@D8" collapsed="true">
+        <field name="VAR" id="mgO5(,i|ov%Jae:QTzu^">initial stake</field>
+        <value name="VALUE">
+          <block type="variables_get" id="xP+Z3:ZkRp|k?7If%MB(">
+            <field name="VAR" id="]+-rD?1,]0]4@O5raN0F">stake</field>
+          </block>
+        </value>
+        <next>
+          <block type="variables_set" id="w/9rhY?27g#]h$t~N|ya" collapsed="true">
+            <field name="VAR" id="T,)!LQ?~;*KHBLhmNd^W">Loss_Count</field>
+            <value name="VALUE">
+              <block type="math_number" id="TD+Qwp7b]lb7JZEwg=N4">
+                <field name="NUM">1</field>
+              </block>
+            </value>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>

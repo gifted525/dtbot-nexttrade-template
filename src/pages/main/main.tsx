@@ -46,6 +46,10 @@ import ChartModal from '../chart/chart-modal';
 import Dashboard from '../dashboard';
 import RunStrategy from '../dashboard/run-strategy';
 import FreeBots from './free-bots';
+import ManualTrading from '../manual-trading/manual-trading';
+import CopyTrading from '../copy-trading/copy-trading';
+import StrategyNavigator, { tabOptions } from '@/components/strategies/strategy-navigator';
+import SocialLinks from '@/components/social-links/social-links';
 import './main.scss';
 
 const ChartWrapper = lazy(() => import('../chart/chart-wrapper'));
@@ -82,12 +86,31 @@ const AppWrapper = observer(() => {
     const { clear } = summary_card;
     const { DASHBOARD, BOT_BUILDER } = DBOT_TABS;
     const init_render = React.useRef(true);
-    const hash = ['dashboard', 'free_bots', 'bot_builder', 'analysis_tool', 'chart', 'tutorial'];
+    const hash = ['dashboard', 'free_bots', 'bot_builder', 'analysis_tool', 'manual_trading', 'chart', 'copy_trading', 'tutorial'];
     const { isDesktop } = useDevice();
     const location = useLocation();
     const navigate = useNavigate();
     const [left_tab_shadow, setLeftTabShadow] = useState<boolean>(false);
     const [right_tab_shadow, setRightTabShadow] = useState<boolean>(false);
+    const [is_strategy_page_open, setIsStrategyPageOpen] = useState(false);
+    const [is_social_page_open, setIsSocialPageOpen] = useState(false);
+    const default_tab_order = tabOptions.map(tab => tab.id);
+    const [tab_order, setTabOrder] = useState<number[]>(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem('nexttrade:tab-order') || 'null');
+            return Array.isArray(saved) && saved.length === default_tab_order.length ? saved : default_tab_order;
+        } catch {
+            return default_tab_order;
+        }
+    });
+    const [visible_tabs, setVisibleTabs] = useState<number[]>(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem('nexttrade:visible-tabs') || 'null');
+            return Array.isArray(saved) && saved.length ? saved : default_tab_order;
+        } catch {
+            return default_tab_order;
+        }
+    });
 
     // Trade type modal state
     const [tradeTypeModalState, setTradeTypeModalState] = useState(getModalState());
@@ -133,6 +156,7 @@ const AppWrapper = observer(() => {
         return Number(hash.indexOf(String(tab_value)));
     };
     const active_hash_tab = GetHashedValue(active_tab);
+    const visible_tab_order = tab_order.filter(tab_id => visible_tabs.includes(tab_id));
 
     // Set up modal state change listener
     React.useEffect(() => {
@@ -360,6 +384,157 @@ const AppWrapper = observer(() => {
         [active_tab]
     );
 
+    const handleVisibleTabChange = React.useCallback(
+        (tab_position: number) => {
+            handleTabChange(visible_tab_order[tab_position] ?? visible_tab_order[0] ?? 0);
+        },
+        [handleTabChange, visible_tab_order]
+    );
+
+    const openAnalysisShortcut = React.useCallback(() => {
+        if (!visible_tabs.includes(DBOT_TABS.ANALYSIS_TOOL)) {
+            setVisibleTabs(current => [...current, DBOT_TABS.ANALYSIS_TOOL]);
+        }
+        handleTabChange(DBOT_TABS.ANALYSIS_TOOL);
+    }, [handleTabChange, visible_tabs]);
+
+    const handleToggleTab = React.useCallback(
+        (tab_id: number) => {
+            if (visible_tabs.includes(tab_id) && visible_tabs.length === 1) return;
+            const next_visible_tabs = visible_tabs.includes(tab_id)
+                ? visible_tabs.filter(id => id !== tab_id)
+                : [...visible_tabs, tab_id];
+            setVisibleTabs(next_visible_tabs);
+            if (active_tab === tab_id && !next_visible_tabs.includes(tab_id)) {
+                handleTabChange(next_visible_tabs[0] ?? 0);
+            }
+        },
+        [active_tab, handleTabChange, visible_tabs]
+    );
+
+    const handleReorderTabs = React.useCallback((source_tab: number, target_tab: number) => {
+        setTabOrder(current_order => {
+            const source_index = current_order.indexOf(source_tab);
+            const target_index = current_order.indexOf(target_tab);
+            if (source_index < 0 || target_index < 0 || source_index === target_index) return current_order;
+            const next_order = [...current_order];
+            next_order.splice(source_index, 1);
+            next_order.splice(target_index, 0, source_tab);
+            return next_order;
+        });
+    }, []);
+
+    React.useEffect(() => {
+        const openStrategies = () => setIsStrategyPageOpen(true);
+        const openSocials = () => setIsSocialPageOpen(true);
+        window.addEventListener('nexttrade:open-strategies', openStrategies);
+        window.addEventListener('nexttrade:open-socials', openSocials);
+        return () => {
+            window.removeEventListener('nexttrade:open-strategies', openStrategies);
+            window.removeEventListener('nexttrade:open-socials', openSocials);
+        };
+    }, []);
+
+    React.useEffect(() => {
+        localStorage.setItem('nexttrade:tab-order', JSON.stringify(tab_order));
+    }, [tab_order]);
+
+    React.useEffect(() => {
+        localStorage.setItem('nexttrade:visible-tabs', JSON.stringify(visible_tabs));
+    }, [visible_tabs]);
+
+    const tab_definitions: Record<number, React.ReactElement> = {
+        0: (
+            <div
+                label={
+                    <>
+                        <LabelPairedObjectsColumnCaptionRegularIcon height='24px' width='24px' fill='var(--text-general)' />
+                        <Localize i18n_default_text='🏠 Dashboard' />
+                    </>
+                }
+                id='id-dbot-dashboard'
+            >
+                <Dashboard handleTabChange={handleTabChange} />
+            </div>
+        ),
+        1: (
+            <div label={<Localize i18n_default_text='🤖 Free Bots' />} id='id-free-bots'>
+                <FreeBots handleTabChange={handleTabChange} />
+            </div>
+        ),
+        2: (
+            <div
+                label={
+                    <>
+                        <LabelPairedPuzzlePieceTwoCaptionBoldIcon height='24px' width='24px' fill='var(--text-general)' />
+                        <Localize i18n_default_text='🧩 Bot Builder' />
+                    </>
+                }
+                id='id-bot-builder'
+            />
+        ),
+        3: (
+            <div
+                label={
+                    <>
+                        <LabelPairedChartLineCaptionRegularIcon height='24px' width='24px' fill='var(--text-general)' />
+                        <Localize i18n_default_text='📊 Analysis Tool' />
+                    </>
+                }
+                id='id-analysis-tool'
+            >
+                <AnalysisToolContent />
+            </div>
+        ),
+        4: (
+            <div label={<Localize i18n_default_text='💹 Manual Trading' />} id='id-manual-trading'>
+                <ManualTrading />
+            </div>
+        ),
+        5: (
+            <div
+                label={
+                    <>
+                        <LabelPairedChartLineCaptionRegularIcon height='24px' width='24px' fill='var(--text-general)' />
+                        <Localize i18n_default_text='📈 Charts' />
+                    </>
+                }
+                id={is_chart_modal_visible || is_trading_view_modal_visible ? 'id-charts--disabled' : 'id-charts'}
+            >
+                <Suspense fallback={<ChunkLoader message={localize('Please wait, loading chart...')} />}>
+                    <ChartWrapper show_digits_stats={false} />
+                </Suspense>
+            </div>
+        ),
+        6: (
+            <div label={<Localize i18n_default_text='🔁 Copy Trading' />} id='id-copy-trading'>
+                <CopyTrading />
+            </div>
+        ),
+        7: (
+            <div
+                label={
+                    <>
+                        <LegacyGuide1pxIcon
+                            height='16px'
+                            width='16px'
+                            fill='var(--text-general)'
+                            className='icon-general-fill-g-path'
+                        />
+                        <Localize i18n_default_text='📚 Tutorials' />
+                    </>
+                }
+                id='id-tutorials'
+            >
+                <div className='tutorials-wrapper'>
+                    <Suspense fallback={<ChunkLoader message={localize('Please wait, loading tutorials...')} />}>
+                        <Tutorial handleTabChange={handleTabChange} />
+                    </Suspense>
+                </div>
+            </div>
+        ),
+    };
+
     // [AI]
     const handleLoginGeneration = async () => {
         const redirected = await redirectToOAuthFromUserGesture(() => generateOAuthURL());
@@ -376,108 +551,71 @@ const AppWrapper = observer(() => {
                 >
                     <div>
                         {!isDesktop && left_tab_shadow && <span className='tabs-shadow tabs-shadow--left' />}{' '}
-                        <Tabs active_index={active_tab} className='main__tabs' onTabItemClick={handleTabChange} top>
-                            <div
-                                label={
-                                    <>
-                                        <LabelPairedObjectsColumnCaptionRegularIcon
-                                            height='24px'
-                                            width='24px'
-                                            fill='var(--text-general)'
-                                        />
-                                        <Localize i18n_default_text='Dashboard' />
-                                    </>
-                                }
-                                id='id-dbot-dashboard'
-                            >
-                                <Dashboard handleTabChange={handleTabChange} />
-                            </div>
-                            <div
-                                label={<Localize i18n_default_text='Free Bots' />}
-                                id='id-free-bots'
-                            >
-                                <FreeBots handleTabChange={handleTabChange} />
-                            </div>
-                            <div
-                                label={
-                                    <>
-                                        <LabelPairedPuzzlePieceTwoCaptionBoldIcon
-                                            height='24px'
-                                            width='24px'
-                                            fill='var(--text-general)'
-                                        />
-                                        <Localize i18n_default_text='Bot Builder' />
-                                    </>
-                                }
-                                id='id-bot-builder'
-                            />
-                            <div
-                                label={
-                                    <>
-                                        <LabelPairedChartLineCaptionRegularIcon
-                                            height='24px'
-                                            width='24px'
-                                            fill='var(--text-general)'
-                                        />
-                                        <Localize i18n_default_text='Analysis Tool' />
-                                    </>
-                                }
-                                id='id-analysis-tool'
-                            >
-                                <AnalysisToolContent />
-                            </div>
-                            <div
-                                label={
-                                    <>
-                                        <LabelPairedChartLineCaptionRegularIcon
-                                            height='24px'
-                                            width='24px'
-                                            fill='var(--text-general)'
-                                        />
-                                        <Localize i18n_default_text='Charts' />
-                                    </>
-                                }
-                                id={
-                                    is_chart_modal_visible || is_trading_view_modal_visible
-                                        ? 'id-charts--disabled'
-                                        : 'id-charts'
-                                }
-                            >
-                                <Suspense
-                                    fallback={<ChunkLoader message={localize('Please wait, loading chart...')} />}
-                                >
-                                    <ChartWrapper show_digits_stats={false} />
-                                </Suspense>
-                            </div>
-                            <div
-                                label={
-                                    <>
-                                        <LegacyGuide1pxIcon
-                                            height='16px'
-                                            width='16px'
-                                            fill='var(--text-general)'
-                                            className='icon-general-fill-g-path'
-                                        />
-                                        <Localize i18n_default_text='Tutorials' />
-                                    </>
-                                }
-                                id='id-tutorials'
-                            >
-                                <div className='tutorials-wrapper'>
-                                    <Suspense
-                                        fallback={
-                                            <ChunkLoader message={localize('Please wait, loading tutorials...')} />
-                                        }
-                                    >
-                                        <Tutorial handleTabChange={handleTabChange} />
-                                    </Suspense>
-                                </div>
-                            </div>
+                        <Tabs
+                            active_index={Math.max(0, visible_tab_order.indexOf(active_tab))}
+                            className='main__tabs'
+                            has_active_line={false}
+                            has_bottom_line={false}
+                            onTabItemClick={handleVisibleTabChange}
+                            top
+                        >
+                            {visible_tab_order.map(tab_id => React.cloneElement(tab_definitions[tab_id], { key: tab_id }))}
                         </Tabs>
+                        {!isDesktop && (
+                            <div className='main__mobile-shortcuts' aria-label='Mobile shortcuts'>
+                                <button type='button' onClick={openAnalysisShortcut} className='main__mobile-shortcut'>
+                                    📊 Analysis
+                                </button>
+                                <button
+                                    type='button'
+                                    onClick={() => setIsStrategyPageOpen(true)}
+                                    className='main__mobile-shortcut'
+                                >
+                                    🔗 Tabs
+                                </button>
+                            </div>
+                        )}
+                        <button
+                            aria-label='Open tab navigator'
+                            className='main__tab-navigator-trigger'
+                            onClick={() => setIsStrategyPageOpen(true)}
+                            title='Open tab navigator'
+                            type='button'
+                        >
+                            🔗
+                        </button>
                         {!isDesktop && right_tab_shadow && <span className='tabs-shadow tabs-shadow--right' />}{' '}
                     </div>
                 </div>
             </div>
+            {is_strategy_page_open && (
+                <div className='strategy-navigator__overlay' role='dialog' aria-modal='true' aria-label='Strategies'>
+                    <div className='strategy-navigator__overlay-backdrop' onClick={() => setIsStrategyPageOpen(false)} />
+                    <div className='strategy-navigator__overlay-content'>
+                        <StrategyNavigator
+                            activeTab={active_tab}
+                            compact
+                            onClose={() => setIsStrategyPageOpen(false)}
+                            onReorderTabs={handleReorderTabs}
+                            onSelectTab={tab => {
+                                handleTabChange(tab);
+                                setIsStrategyPageOpen(false);
+                            }}
+                            onToggleTab={handleToggleTab}
+                            tabOrder={tab_order}
+                            visibleTabs={visible_tabs}
+                        />
+                    </div>
+                </div>
+            )}
+            {is_social_page_open && (
+                <div className='social-links__overlay' role='dialog' aria-modal='true' aria-label='Social platforms'>
+                    <div className='social-links__overlay-backdrop' onClick={() => setIsSocialPageOpen(false)} />
+                    <div className='social-links__overlay-content'>
+                        <SocialLinks compact onClose={() => setIsSocialPageOpen(false)} />
+                    </div>
+                </div>
+            )}
             <DesktopWrapper>
                 <div className='main__run-strategy-wrapper'>
                     <RunStrategy />
