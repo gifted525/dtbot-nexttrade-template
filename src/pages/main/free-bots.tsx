@@ -7,6 +7,7 @@ import efixXml from '@/xml/free-bot-efix.xml';
 import hyperV2Xml from '@/xml/free-bot-hyper-v2.xml';
 import killerDigitXml from '@/xml/free-bot-killer-digit.xml';
 import over3ComplexXml from '@/xml/free-bot-over-3-complex.xml';
+import vortexV1Xml from '@/xml/free-bot-vortex-v1.xml';
 import { localize } from '@deriv-com/translations';
 
 type FreeBot = {
@@ -22,6 +23,17 @@ type FreeBot = {
 };
 
 const free_bots: FreeBot[] = [
+    {
+        id: 'vortex-v1',
+        title: 'VORTEX V1',
+        image: '/assets/images/free-bot-vortex-v1.png',
+        imageAlt: 'Digital instrument dial and turbine artwork for VORTEX V1',
+        market: 'Volatility 100 Index',
+        contract: 'Even / Odd',
+        stake: '1.58',
+        description: 'Trades Even on Volatility 100 with a 1.58 stake, a 1.58× loss progression capped at 3 losses, and a 5-unit take-profit target.',
+        xml: vortexV1Xml,
+    },
     {
         id: 'hyper-v2',
         title: 'Hyper V2',
