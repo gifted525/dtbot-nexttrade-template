@@ -836,7 +836,7 @@ body.theme--dark {
                 margin-inline-start: 1rem;
 
                 .progress-bar-circle {
-                    opacity: 0.16;
+        opacity: 0.1;
                 }
             }
 
@@ -943,21 +943,29 @@ body.theme--dark {
     display: grid;
     gap: 1.6rem;
     grid-template-columns: minmax(0, 1fr);
+    isolation: isolate;
     min-width: 0;
+    overflow: hidden;
     padding: 1.6rem;
+    position: relative;
 
     &__image {
-        aspect-ratio: 16 / 9;
-        background: var(--general-section-1);
-        border-radius: 0.8rem;
-        object-fit: contain;
+        height: 100%;
+        inset: 0;
+        object-fit: cover;
         object-position: center;
+        opacity: 0.16;
+        pointer-events: none;
+        position: absolute;
         width: 100%;
+        z-index: 0;
     }
 
     &__details {
         flex: 1 1 auto;
         min-width: 0;
+        position: relative;
+        z-index: 1;
     }
 
     &__title {
@@ -972,6 +980,8 @@ body.theme--dark {
 
     &__button {
         background: var(--button-primary-default);
+        position: relative;
+        z-index: 1;
         border: 0;
         border-radius: 0.6rem;
         color: var(--text-colored-background);
