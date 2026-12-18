@@ -55,6 +55,10 @@ class APIBase {
     pip_sizes = {};
     account_info = {};
     is_running = false;
+    // Pause is distinct from stopping: the bot session and subscriptions remain alive.
+    is_paused = false;
+    // Opt-in execution hint consumed by the trade engine without bypassing API safeguards.
+    faster_execution = false;
     subscriptions: CurrentSubscription[] = [];
     time_interval: ReturnType<typeof setInterval> | null = null;
     has_active_symbols = false;
@@ -65,9 +69,16 @@ class APIBase {
     active_symbols_promise: Promise<any[] | undefined> | null = null;
     common_store: CommonStore | undefined;
     reconnection_attempts: number = 0;
+    reconnect_promise: Promise<void> | null = null;
+
+    // Keep stable callback references so forced reconnects can remove the old
+    // listeners. Binding inline creates a new function and leaves stale
+    // listeners attached to retired sockets.
+    socket_open_handler = () => this.onsocketopen();
+    socket_close_handler = () => this.onsocketclose();
 
     // Constants for timeouts - extracted magic numbers for better maintainability
-    private readonly ACTIVE_SYMBOLS_TIMEOUT_MS = 10000; // 10 seconds
+    private readonly ACTIVE_SYMBOLS_TIMEOUT_MS = 20000; // 20 seconds for slower hosted previews
     private readonly ENRICHMENT_TIMEOUT_MS = 10000; // 10 seconds
     private readonly MAX_RECONNECTION_ATTEMPTS = 5; // Maximum number of reconnection attempts before session reset
 
@@ -168,14 +179,14 @@ class APIBase {
                 ApiHelpers.disposeInstance();
                 setConnectionStatus(CONNECTION_STATUS.CLOSED);
                 this.api.disconnect();
-                this.api.connection.removeEventListener('open', this.onsocketopen.bind(this));
-                this.api.connection.removeEventListener('close', this.onsocketclose.bind(this));
+                this.api.connection.removeEventListener('open', this.socket_open_handler);
+                this.api.connection.removeEventListener('close', this.socket_close_handler);
             }
 
             this.api = await generateDerivApiInstance();
 
-            this.api?.connection.addEventListener('open', this.onsocketopen.bind(this));
-            this.api?.connection.addEventListener('close', this.onsocketclose.bind(this));
+            this.api?.connection.addEventListener('open', this.socket_open_handler);
+            this.api?.connection.addEventListener('close', this.socket_close_handler);
 
             // Store the current account ID used for this WebSocket connection
             // This will be used to check if we need to regenerate the connection when the tab becomes active
@@ -191,7 +202,17 @@ class APIBase {
         const hasAccountID = V2GetActiveAccountId();
 
         if (!this.has_active_symbols && !hasAccountID) {
-            this.active_symbols_promise = this.getActiveSymbols().then(() => undefined);
+            this.active_symbols_promise = this.getActiveSymbols()
+                .then(() => undefined)
+                .catch(error => {
+                    // Public startup must remain usable when Deriv responds slowly or a
+                    // transient network issue delays active_symbols. Chart and builder
+                    // consumers can request the symbols again once the socket is ready.
+                    console.warn('[APIBase] Active symbols are temporarily unavailable; continuing startup.', error);
+                    this.active_symbols_promise = null;
+                    this.toggleRunButton(false);
+                    return undefined;
+                });
         }
 
         this.initEventListeners();
@@ -229,7 +250,7 @@ class APIBase {
     }
 
     reconnectIfNotConnected = () => {
-        if (this.api?.connection?.readyState && this.api?.connection?.readyState > 1) {
+        if (this.api?.connection?.readyState && this.api.connection.readyState > 1 && !this.reconnect_promise) {
             this.reconnection_attempts += 1;
 
             if (this.reconnection_attempts >= this.MAX_RECONNECTION_ATTEMPTS) {
@@ -248,7 +269,13 @@ class APIBase {
                 localStorage.removeItem('clientAccounts');
             }
 
-            this.init(true);
+            this.reconnect_promise = this.init(true)
+                .catch(error => {
+                    console.warn('[APIBase] Reconnection attempt failed; waiting for the next trigger.', error);
+                })
+                .finally(() => {
+                    this.reconnect_promise = null;
+                });
         }
     };
 
@@ -439,6 +466,12 @@ class APIBase {
             this.toggleRunButton(false);
             return this.active_symbols;
         } catch (error) {
+            if (error instanceof Error && error.message === 'Active symbols fetch timeout') {
+                console.warn('Active symbols request timed out; the chart and builder will retry when the socket is ready.');
+                this.active_symbols = [];
+                return this.active_symbols;
+            }
+
             console.error('Failed to fetch and process active symbols:', error);
             throw error;
         }

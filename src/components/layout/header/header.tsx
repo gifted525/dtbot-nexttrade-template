@@ -15,6 +15,7 @@ import { AppLogo } from '../app-logo';
 import AccountSwitcher from './account-switcher';
 import MenuItems from './menu-items';
 import MobileMenu from './mobile-menu';
+import CurrencyConverter from '@/components/currency-converter/currency-converter';
 import './header.scss';
 
 const AppHeader = observer(() => {
@@ -115,6 +116,14 @@ const AppHeader = observer(() => {
         navigateToTransfer(transferCurrency);
     }, [authData?.currency]);
 
+    const openStrategies = useCallback(() => {
+        window.dispatchEvent(new CustomEvent('nexttrade:open-strategies'));
+    }, []);
+
+    const openSocials = useCallback(() => {
+        window.dispatchEvent(new CustomEvent('nexttrade:open-socials'));
+    }, []);
+
     const renderAccountSection = useCallback(
         (position: 'left' | 'right' = 'right') => {
             // Show account switcher and logout when user is fully authenticated
@@ -137,6 +146,7 @@ const AppHeader = observer(() => {
                                     <AccountSwitcher activeAccount={activeAccount} />
                                 </div>
                             )}
+                            <CurrencyConverter />
                             <Button
                                 primary
                                 disabled={client?.is_logging_out || !authData?.currency}
@@ -223,8 +233,26 @@ const AppHeader = observer(() => {
                 })}
             >
                 <Wrapper variant='left'>
-                    <MobileMenu onLogout={handleLogout} />
+                    <MobileMenu onLogout={handleLogout} onOpenStrategies={openStrategies} />
                     <AppLogo />
+                    <button
+                        aria-label='Open social platforms'
+                        className='app-header__social-button'
+                        onClick={openSocials}
+                        type='button'
+                    >
+                        ☎️
+                    </button>
+                    {isDesktop && (
+                        <button
+                            aria-label='Open Tab Navigator'
+                            className='app-header__strategies-button'
+                            onClick={openStrategies}
+                            type='button'
+                        >
+                            🔗
+                        </button>
+                    )}
                     {isDesktop ? <MenuItems /> : renderAccountSection('left')}
                 </Wrapper>
                 <Wrapper variant='right'>

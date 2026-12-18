@@ -7,6 +7,7 @@ import efixXml from '@/xml/free-bot-efix.xml';
 import hyperV2Xml from '@/xml/free-bot-hyper-v2.xml';
 import killerDigitXml from '@/xml/free-bot-killer-digit.xml';
 import over3ComplexXml from '@/xml/free-bot-over-3-complex.xml';
+import vortexV1Xml from '@/xml/free-bot-vortex-v1.xml';
 import { localize } from '@deriv-com/translations';
 
 type FreeBot = {
@@ -22,6 +23,17 @@ type FreeBot = {
 };
 
 const free_bots: FreeBot[] = [
+    {
+        id: 'vortex-v1',
+        title: 'VORTEX V1',
+        image: '/vortex-v1-bot.png',
+        imageAlt: 'Teal and blue market ribbons spiraling into a vortex',
+        market: 'Volatility 100 Index',
+        contract: 'Digit Even',
+        stake: '1.58',
+        description: 'Trades Digit Even on Volatility 100 with a 1.58× stake progression and a 5-unit profit target.',
+        xml: vortexV1Xml,
+    },
     {
         id: 'hyper-v2',
         title: 'Hyper V2',
@@ -163,20 +175,7 @@ const FreeBots = ({ handleTabChange }: FreeBotsProps) => {
     };
 
     return (
-        <section className='free-bots' aria-label={localize('Free Bots')}>
-            <header className='free-bots__header'>
-                <Text as='h1' color='prominent' size='m' weight='bold' className='free-bots__title'>
-                    {localize('Free Bots')}
-                </Text>
-                <Text as='p' color='less-prominent' size='s' className='free-bots__description'>
-                    {localize('Pick a strategy to inspect it in the bot builder before you run it.')}
-                </Text>
-                <p className='free-bots__risk-note'>
-                    {localize(
-                        'Automated trading involves risk. Review each bot’s stake and limits, and test it on a demo account first. No strategy guarantees profit.'
-                    )}
-                </p>
-            </header>
+        <section className='free-bots' aria-label={localize('Bot library')}>
             <div className='free-bots__search-wrap'>
                 <label className='free-bots__search-label' htmlFor='free-bots-search'>
                     {localize('Search free bots')}
