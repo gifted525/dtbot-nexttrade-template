@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { observer } from 'mobx-react-lite';
+import { useCurrencyDisplay } from '@/components/currency-converter/currency-converter-utils';
 import { addComma, getCurrencyDisplayCode, getDecimalPlaces } from '@/components/shared';
+import Money from '@/components/shared_ui/money';
 import Text from '@/components/shared_ui/text';
 import { api_base } from '@/external/bot-skeleton/services/api/api-base';
 import { useApiBase } from '@/hooks/useApiBase';
@@ -68,6 +70,8 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
     if (!activeAccount) return null;
 
     const { currency, isVirtual, balance } = activeAccount;
+    const displayCurrency = useCurrencyDisplay(currency || 'USD').currency;
+    const numericBalance = Number(String(balance ?? 0).replace(/,/g, ''));
     const showChevron = !isSingleAccount && !is_bot_running;
 
     return (
@@ -129,7 +133,7 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                     aria-label={isVirtual ? 'Demo account' : 'Real account'}
                                     title={isVirtual ? 'Demo account' : 'Real account'}
                                 >
-                                    {isVirtual ? 'D' : <><span className='acc-info__account-flag' aria-hidden='true'>🇺🇸</span><span className='acc-info__account-code'>USD</span></>}
+                                    {isVirtual ? 'D' : <span className='acc-info__account-code'>{getCurrencyDisplayCode(displayCurrency)}</span>}
                                 </span>
                                 <p
                                     data-testid='dt_balance'
@@ -140,7 +144,11 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                                     {!currency ? (
                                         <Localize i18n_default_text='No currency assigned' />
                                     ) : (
-                                        `${balance} ${getCurrencyDisplayCode(currency)}`
+                                        <Money
+                                            amount={Number.isFinite(numericBalance) ? numericBalance : 0}
+                                            currency={currency}
+                                            show_currency
+                                        />
                                     )}
                                 </p>
                             </div>
@@ -182,7 +190,11 @@ const AccountSwitcher = observer(({ activeAccount }: TAccountSwitcher) => {
                             </Text>
                             <Text size='xs' weight='bold' className='acc-dropdown__balance'>
                                 {account.currency ? (
-                                    `${account.balance} ${getCurrencyDisplayCode(account.currency)}`
+                                    <Money
+                                        amount={Number(account.balance.replace(/,/g, '')) || 0}
+                                        currency={account.currency}
+                                        show_currency
+                                    />
                                 ) : (
                                     <Localize i18n_default_text='No currency assigned' />
                                 )}

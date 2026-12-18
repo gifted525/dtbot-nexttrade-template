@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { observer } from 'mobx-react-lite';
 import ErrorBoundary from '@/components/error-component/error-boundary';
 import ErrorComponent from '@/components/error-component/error-component';
@@ -71,15 +72,20 @@ const AppRoot = () => {
         return () => clearTimeout(timeoutId);
     }, []);
 
-    if (!store || !is_api_initialized || !is_loader_complete) return <AppRootLoader />;
-
     return (
-        <Suspense fallback={<AppRootLoader />}>
-            <ErrorBoundary root_store={store}>
-                <ErrorComponentWrapper />
-                <AppContent />
-            </ErrorBoundary>
-        </Suspense>
+        <>
+            {store && is_api_initialized && is_loader_complete ? (
+                <Suspense fallback={<AppRootLoader />}>
+                    <ErrorBoundary root_store={store}>
+                        <ErrorComponentWrapper />
+                        <AppContent />
+                    </ErrorBoundary>
+                </Suspense>
+            ) : (
+                <AppRootLoader />
+            )}
+            <Analytics />
+        </>
     );
 };
 

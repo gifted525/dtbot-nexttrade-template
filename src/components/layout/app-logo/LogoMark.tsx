@@ -1,8 +1,6 @@
-// Shared logo + app name "mark" rendered in the header (desktop & mobile, next to the
-// hamburger) and in the mobile drawer. Logo priority: live App Builder preview data URL
-// → public/logo.<png|jpg|jpeg|webp> → letter-badge fallback. The app name comes from the
-// live preview, else the resolved deploy/build name (see getAppName). Visibility of the
-// name text is controlled by getShowAppName / preview show flag.
+// Shared logo + app name mark rendered in the header and mobile drawer. Logo priority:
+// live App Builder logo → configured public logo → supplied NextTrade artwork → letter
+// fallback. The app name and visibility still follow the live preview or deploy branding.
 import { useEffect, useMemo, useState } from 'react';
 import {
     getPreviewAppName,
@@ -14,6 +12,9 @@ import {
 } from '@/utils/live-branding-store';
 import { isPreviewMode } from '@/utils/is-preview-mode';
 import { getAppName, getLogoCandidates, getShowAppName } from '../../../utils/branding';
+
+export const NEXTTRADE_LOGO_SOURCE =
+    'https://hebbkx1anhila5yf.public.blob.vercel-storage.com/Neon%20Cyberpunk%20Trading%20Pig%20Emblem-zqXQJfUft6dnOAS85t6RmWFJxtc8Gi.png';
 
 type TLogoMarkProps = {
     height?: number;
@@ -36,7 +37,9 @@ export const LogoMark = ({ height = 32 }: TLogoMarkProps) => {
     // candidates there too — fall back to the badge.
     const candidates = useMemo(() => {
         const fileFallbacks = isPreviewMode() ? [] : getLogoCandidates();
-        return previewLogo ? [previewLogo, ...fileFallbacks] : [...fileFallbacks];
+        return previewLogo
+            ? [previewLogo, ...fileFallbacks, NEXTTRADE_LOGO_SOURCE]
+            : [...fileFallbacks, NEXTTRADE_LOGO_SOURCE];
     }, [previewLogo]);
 
     // Restart probing whenever the candidate list changes (e.g. a new preview logo).
@@ -53,8 +56,12 @@ export const LogoMark = ({ height = 32 }: TLogoMarkProps) => {
                 <img
                     data-logo
                     src={logoSrc}
-                    alt={appName}
-                    className='app-header__logo-img'
+                    alt={logoSrc === NEXTTRADE_LOGO_SOURCE ? 'NextTrade neon trading emblem' : appName}
+                    className={
+                        logoSrc === NEXTTRADE_LOGO_SOURCE
+                            ? 'app-header__logo-img app-header__logo-img--nexttrade'
+                            : 'app-header__logo-img'
+                    }
                     style={{ height: `${height}px` }}
                     onError={() => setCandidateIndex((index) => index + 1)}
                 />

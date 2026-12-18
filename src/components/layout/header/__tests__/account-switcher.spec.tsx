@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import { setConversionRates, setDisplayCurrency } from '@/components/currency-converter/currency-converter-utils';
 import AccountSwitcher from '../account-switcher';
 
 const mockCheckAndRegenerateWebSocket = jest.fn();
@@ -36,6 +37,7 @@ jest.mock('@deriv-com/translations', () => ({
 
 jest.mock('@/components/shared', () => ({
     addComma: (val: string) => val,
+    formatMoney: (_currency: string, amount: number) => Number(amount).toFixed(2),
     getCurrencyDisplayCode: (c: string) => c,
     getDecimalPlaces: () => 2,
 }));
@@ -70,6 +72,8 @@ const mockActiveAccount = {
 describe('AccountSwitcher', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        setDisplayCurrency('USD');
+        setConversionRates('USD', { USD: 1 });
         // Reset module mocks to defaults
         const { useApiBase } = require('@/hooks/useApiBase');
         useApiBase.mockReturnValue({ accountList: mockAccountList, activeLoginid: 'CR123' });
@@ -91,6 +95,14 @@ describe('AccountSwitcher', () => {
         expect(screen.getByText('Real account')).toBeInTheDocument();
         expect(screen.getByTestId('dt_balance')).toHaveTextContent('100.00 USD');
         expect(screen.getByLabelText('Real account')).toHaveTextContent('USD');
+    });
+
+    it('converts the active account balance into the selected display currency', () => {
+        setConversionRates('USD', { KES: 130 });
+        setDisplayCurrency('KES');
+        render(<AccountSwitcher activeAccount={mockActiveAccount} />);
+        expect(screen.getByTestId('dt_balance')).toHaveTextContent('13000.00 KES');
+        expect(screen.getByLabelText('Real account')).toHaveTextContent('KES');
     });
 
     it('renders the demo account badge before its balance', () => {

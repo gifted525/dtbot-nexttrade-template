@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { LOGO_CANDIDATES } from '../../../../utils/branding';
-import { LogoMark } from '../LogoMark';
+import { getAppName, LOGO_CANDIDATES } from '../../../../utils/branding';
+import { LogoMark, NEXTTRADE_LOGO_SOURCE } from '../LogoMark';
 
 // Default to the old-BFF fallback (all extension candidates) so the probing tests
 // exercise the full chain; individual tests reassign this to simulate a
@@ -15,8 +15,7 @@ jest.mock('../../../../utils/branding', () => {
     };
 });
 
-// No NEXT_PUBLIC_DERIV_APP_NAME / preview name in the test env, so getAppName()
-// resolves to brand.config.json platform.name ("Deriv Trading Bot").
+// Resolve names dynamically so these assertions match the active build branding.
 describe('LogoMark', () => {
     const originalAppBuild = process.env.NEXT_PUBLIC_APP_BUILD;
 
@@ -30,7 +29,7 @@ describe('LogoMark', () => {
 
     it('renders the resolved app name', () => {
         render(<LogoMark />);
-        expect(screen.getByText('Deriv Trading Bot')).toBeInTheDocument();
+        expect(screen.getByText(getAppName())).toBeInTheDocument();
     });
 
     it('renders the logo image (first candidate) by default', () => {
@@ -40,25 +39,20 @@ describe('LogoMark', () => {
 
     it('falls back to the letter badge after every logo candidate fails', () => {
         render(<LogoMark />);
-        // Candidates: /logo.png, /logo.jpg, /logo.jpeg, /logo.webp — error through all.
-        for (let i = 0; i < 4; i++) {
+        // Candidates: four public logo extensions followed by the supplied NextTrade artwork.
+        for (let i = 0; i < 5; i++) {
             const img = screen.queryByRole('img');
             if (!img) break;
             fireEvent.error(img);
         }
         expect(screen.queryByRole('img')).not.toBeInTheDocument();
-        // Letter badge shows the first letter of the app name.
-        expect(screen.getByText('D')).toBeInTheDocument();
+        expect(screen.getByText(getAppName().trim().charAt(0).toUpperCase())).toBeInTheDocument();
     });
 
-    it('skips logo file probing in the preview build and renders the letter badge', () => {
-        // The static preview build (NEXT_PUBLIC_APP_BUILD=true) ships no public/logo.*; the
-        // live App Builder logo arrives as a data URL via PREVIEW_BRANDING. With no live logo
-        // yet, there should be no <img> probe (which would 404) — only the badge fallback.
+    it('uses the supplied artwork in preview mode when no live logo is set', () => {
         process.env.NEXT_PUBLIC_APP_BUILD = 'true';
         render(<LogoMark />);
-        expect(screen.queryByRole('img')).not.toBeInTheDocument();
-        expect(screen.getByText('D')).toBeInTheDocument();
+        expect(screen.getByRole('img')).toHaveAttribute('src', NEXTTRADE_LOGO_SOURCE);
     });
 
     it('hides the name text when preview showAppName is false', () => {
@@ -71,27 +65,27 @@ describe('LogoMark', () => {
             setPreviewShowAppName(false);
         });
         render(<LogoMark />);
-        expect(screen.queryByText('Deriv Trading Bot')).not.toBeInTheDocument();
+        expect(screen.queryByText(getAppName())).not.toBeInTheDocument();
         act(() => {
             setPreviewShowAppName(true);
         });
     });
 
-    it('renders only the letter badge when brand.config.json records no logo (logo_path: null)', () => {
+    it('uses the supplied NextTrade artwork when brand.config.json has no logo path', () => {
         mockLogoCandidates = [];
         render(<LogoMark />);
-        // The BFF said no logo ships — no <img> probe (which would 404), only the badge.
-        expect(screen.queryByRole('img')).not.toBeInTheDocument();
-        expect(screen.getByText('D')).toBeInTheDocument();
+        expect(screen.getByRole('img')).toHaveAttribute('src', NEXTTRADE_LOGO_SOURCE);
     });
 
     it('renders exactly the recorded logo_path when the BFF wrote one', () => {
         mockLogoCandidates = ['/logo.webp'];
         render(<LogoMark />);
         expect(screen.getByRole('img')).toHaveAttribute('src', '/logo.webp');
-        // A failed load falls straight to the badge — no other extensions to guess.
+        // If the configured logo fails, the supplied artwork is the next fallback.
+        fireEvent.error(screen.getByRole('img'));
+        expect(screen.getByRole('img')).toHaveAttribute('src', NEXTTRADE_LOGO_SOURCE);
         fireEvent.error(screen.getByRole('img'));
         expect(screen.queryByRole('img')).not.toBeInTheDocument();
-        expect(screen.getByText('D')).toBeInTheDocument();
+        expect(screen.getByText(getAppName().trim().charAt(0).toUpperCase())).toBeInTheDocument();
     });
 });

@@ -132,6 +132,12 @@
         color: var(--text-less-prominent);
         font-size: 0.95rem;
         line-height: 1.35;
+
+        a {
+            color: var(--text-prominent);
+            text-decoration: underline;
+            text-underline-offset: 0.15rem;
+        }
     }
 
     @include mobile-or-tablet-screen {
